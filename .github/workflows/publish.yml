@@ -1,0 +1,175 @@
+# Publishes this n8n community node package to npm on every version tag push.
+#
+# Starting May 1 2026, n8n requires all community nodes to be published via
+# GitHub Actions with npm provenance statements. This workflow satisfies that
+# requirement. Provenance lets anyone cryptographically verify that a package
+# was built by this exact workflow, from this exact repository and commit.
+#
+# ─── PREREQUISITES ─────────────────────────────────────────────────────────────
+#
+# @n8n/node-cli ≥ 0.23.0 is required. Earlier versions do not support the
+# provenance flag passed by `npm run release` in CI, and the publish step will
+# fail. Check the version installed in this project with:
+#
+#   npm list @n8n/node-cli
+#
+# To upgrade, add @n8n/node-cli@latest as a dev dependency using your package manager.
+#
+# ─── ONE-TIME SETUP ────────────────────────────────────────────────────────────
+#
+# Option A — OIDC Trusted Publishing (recommended, no long-lived secrets):
+#   1. Log in to npmjs.com and open your package's settings.
+#   2. Under "Publish access" → "Trusted Publishers", click "Add a publisher".
+#   3. Select GitHub Actions and fill in:
+#        Repository owner: <your-github-username-or-org>
+#        Repository name:  <your-repo-name>
+#        Workflow name:    publish.yml
+#        Environment:      (leave blank unless you use GitHub Environments)
+#   4. Leave the NPM_TOKEN secret unset in this repository. GitHub's OIDC
+#      token is used instead — no secret ever touches your repo settings.
+#
+# Option B — npm Automation Token (fallback):
+#   1. On npmjs.com: Access Tokens → Generate New Token → Granular Access Token.
+#      Scope it to this package with "Read and write" publish permission.
+#   2. In GitHub: Settings → Secrets and variables → Actions → New secret.
+#      Name it NPM_TOKEN and paste the token value.
+#
+# Both options work with --provenance. Provenance is signed by GitHub's OIDC
+# infrastructure regardless of how npm authentication is handled.
+#
+# ─── TAG CONVENTION ────────────────────────────────────────────────────────────
+#
+# This workflow triggers on tags matching "*.*.*" (e.g. 0.2.0).
+# If you prefer tags with a "v" prefix (e.g. v0.2.0), change the filter to:
+#   tags: ['v*.*.*']
+#
+# ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
+#
+# First release only: add a one-time NPM_TOKEN secret, which publishes
+# directly; then add the stage-only trusted publisher and delete the secret.
+#
+# Merge a PR to main that bumps "version" in package.json (and CHANGELOG.md).
+# On that push the `check` job sees the version is not on npm, `publish`
+# stages it with provenance, and `tag` pushes the matching git tag.
+# The version goes live once a maintainer approves it on npmjs.com.
+# Pushes to main that keep an already-published version do nothing.
+
+name: Publish
+
+on:
+  push:
+    # A merge to main publishes when package.json has a version that is not on
+    # npm yet. So a release is: merge a PR that bumps the version. No local
+    # commands. The tag is created afterwards by the `tag` job.
+    branches: [main]
+    tags:
+      # Matches 0.1.0, 1.2.3, 2.0.0-rc.1, etc.
+      - '*.*.*'
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Is this version on npm?
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm, nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$name@$version is not on npm yet, publishing."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    name: Publish to npm
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # True only while the one-time NPM_TOKEN secret exists (first release).
+      HAS_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+
+    permissions:
+      # Required to mint an OIDC token for npm provenance attestation.
+      id-token: write
+      # Scoped down from the default (write) for least-privilege publishing.
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: 'npm ci'
+
+      - name: Run tests
+        run: 'npm test'
+
+      - name: Lint and build
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Publish to npm (first release, one-time token)
+        # A trusted publisher can only be added once the package exists, so
+        # the first version is published with a short-lived NPM_TOKEN secret.
+        # Delete the secret after the first release; later versions stage.
+        if: env.HAS_TOKEN == 'true'
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_MODE: 'true'
+
+      - name: Stage on npm
+        if: env.HAS_TOKEN != 'true'
+        # Trusted Publishing (OIDC, no token). The npm trusted publisher for
+        # this package allows only `npm stage publish`, so every version waits
+        # on npmjs.com until a maintainer approves it with 2FA (Staged Packages
+        # tab in account settings). Provenance is added automatically.
+        # Staged publishing needs npm 11.15.0 or later.
+        run: |
+          npm install -g npm@^11.15.0
+          npm stage publish
+        env:
+          RELEASE_MODE: 'true'
+
+  tag:
+    name: Tag the release
+    needs: [check, publish]
+    if: needs.publish.result == 'success' && github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push tag
+        run: |
+          tag="${{ needs.check.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists."
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          fi

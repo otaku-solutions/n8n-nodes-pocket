@@ -1,0 +1,65 @@
+{
+  "name": "n8n-nodes-pocket",
+  "version": "0.1.0",
+  "description": "n8n community node for Pocket, the AI voice recorder: recordings, transcripts, summaries, search, folders, tags, members and webhooks",
+  "license": "MIT",
+  "homepage": "https://github.com/otaku-solutions/n8n-nodes-pocket",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "pocket",
+    "heypocket",
+    "voice-recorder",
+    "transcription",
+    "meeting-notes"
+  ],
+  "author": {
+    "name": "chowderr",
+    "email": "admin@otakusolutions.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/otaku-solutions/n8n-nodes-pocket.git"
+  },
+  "bugs": {
+    "url": "https://github.com/otaku-solutions/n8n-nodes-pocket/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "vitest run"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/PocketApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Pocket/Pocket.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "@types/node": "22.20.7",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2",
+    "vitest": "3.2.7"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

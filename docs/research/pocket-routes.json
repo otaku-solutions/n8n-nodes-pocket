@@ -1,0 +1,422 @@
+{
+ "checked": "2026-12-10",
+ "sources": [
+  "https://docs.heypocketai.com/llms-full.txt",
+  "https://docs.heypocketai.com/docs/api/*",
+  "POST https://public.heypocketai.com/mcp tools/list (no auth)"
+ ],
+ "rest": [
+  {
+   "method": "POST",
+   "path": "/public/search",
+   "auth": "api key",
+   "node": {
+    "resource": "recording",
+    "operation": "search"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/recordings",
+   "auth": "api key",
+   "node": {
+    "resource": "recording",
+    "operation": "getAll"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/recordings/{id}",
+   "auth": "api key",
+   "node": {
+    "resource": "recording",
+    "operation": "get"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/public/recordings/upload-url",
+   "auth": "api key",
+   "node": {
+    "resource": "recording",
+    "operation": "createUploadUrl"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/recordings/{id}/audio-url",
+   "auth": "api key",
+   "node": {
+    "resource": "recording",
+    "operation": "getAudioUrl"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/folders",
+   "auth": "api key",
+   "node": {
+    "resource": "folder",
+    "operation": "getAll"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/tags",
+   "auth": "api key",
+   "node": {
+    "resource": "tag",
+    "operation": "getAll"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/users",
+   "auth": "api key",
+   "node": {
+    "resource": "user",
+    "operation": "getAll"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/public/users/{user_id}/settings",
+   "auth": "api key",
+   "node": {
+    "resource": "user",
+    "operation": "getSettings"
+   }
+  },
+  {
+   "method": "PATCH",
+   "path": "/public/users/{user_id}/settings",
+   "auth": "api key",
+   "node": {
+    "resource": "user",
+    "operation": "updateSettings"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/api-keys",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/api-keys/:keyId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/api-keys",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/organization/:orgId/api-keys/:keyId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/templates",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/templates/:templateId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/templates",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/organization/:orgId/templates/:templateId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/organization/:orgId/templates/:templateId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/analytics",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/recordings",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/recordings/:recordingId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/organization/:orgId/recordings/:recordingId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/organization/:orgId/recordings/:recordingId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/organization/:orgId/members/:userId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/invites",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/invites/accept",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/organization/:orgId/invites/:inviteId",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/invites/:inviteId/resend",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/webhooks",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/organization/:orgId/webhooks/:id",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/webhooks",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/organization/:orgId/webhooks/:id",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/organization/:orgId/webhooks/:id",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/organization/:orgId/webhooks/:id/test",
+   "auth": "firebase user token",
+   "node": null,
+   "reason": "Needs a signed-in user's Firebase ID token; an API key is refused, so an n8n credential can't call it."
+  }
+ ],
+ "mcp": [
+  {
+   "tool": "get_account_info",
+   "title": "Get account info",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "get_pocket_conversation",
+   "title": "Get meeting notes and transcript",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "list_pocket_folders",
+   "title": "List folders",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "query_pocket_meetings",
+   "title": "Ask a question across meetings",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "search_pocket_actionitems",
+   "title": "Search action items",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "search_pocket_conversations",
+   "title": "Search meetings",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "search_pocket_conversations_timerange",
+   "title": "Search meetings by date (legacy)",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "update_pocket_actionitem",
+   "title": "Update action item",
+   "auth": "user key or OAuth",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "list_org_templates",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "get_org_template",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "create_org_template",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "update_org_template",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "delete_org_template",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "list_org_recordings",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "get_org_recording",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "get_org_recording_audio_url",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "search_org_recordings",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "list_org_tags",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "list_org_users",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  },
+  {
+   "tool": "get_org_analytics",
+   "auth": "org key or admin user",
+   "node": null,
+   "reason": "MCP tool. n8n's community-node linter (no-mcp-protocol-client) fails any node that calls an MCP server, so a verified node can't include it. Chowderr chose REST only (2026-12-10). Use n8n's built-in MCP Client node with https://public.heypocketai.com/mcp."
+  }
+ ],
+ "webhookEvents": [
+  "transcription.completed",
+  "summary.completed",
+  "summary.regenerated",
+  "summary.updated",
+  "mind_map.completed",
+  "action_items.regenerated",
+  "speakers.labeled",
+  "transcript.edited",
+  "action_items.updated",
+  "recording.created",
+  "recording.deleted",
+  "recording.merged",
+  "translation.completed",
+  "recording.shared",
+  "test"
+ ]
+}
