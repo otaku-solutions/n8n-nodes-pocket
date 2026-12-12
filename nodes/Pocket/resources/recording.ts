@@ -74,7 +74,8 @@ const operations: INodeProperties = {
 			name: 'Search',
 			value: 'search',
 			action: 'Search recordings',
-			description: 'Find passages in transcripts, summaries and action items that match a question or phrase',
+			description:
+				'Find passages in transcripts, summaries and action items that match a question or phrase',
 		},
 	],
 	default: 'getAll',
@@ -331,7 +332,8 @@ async function execute(
 		const options = this.getNodeParameter('options', itemIndex, {}) as IDataObject;
 		const qs: IDataObject = {};
 		if (options.includeTranscript !== undefined) qs.include_transcript = options.includeTranscript;
-		if (options.includeSummarizations !== undefined) qs.include_summarizations = options.includeSummarizations;
+		if (options.includeSummarizations !== undefined)
+			qs.include_summarizations = options.includeSummarizations;
 		if (options.summarizationId) qs.summarization_id = options.summarizationId;
 		const envelope = await pocketApiRequest.call(
 			this,
@@ -401,7 +403,9 @@ async function execute(
 		return searchResults(envelope.data);
 	}
 
-	throw new NodeOperationError(this.getNode(), `The operation '${operation}' isn't supported`, { itemIndex });
+	throw new NodeOperationError(this.getNode(), `The operation '${operation}' isn't supported`, {
+		itemIndex,
+	});
 }
 
 function asObject(value: unknown): IDataObject {
@@ -409,14 +413,13 @@ function asObject(value: unknown): IDataObject {
 	return value === undefined || value === null ? {} : { value: value as string };
 }
 
-/** One item per search hit. Pocket documents the 200 body only as the generic envelope. */
+/**
+ * One item per matching passage. Pocket answers `{ relevantMemories: [...], total, timing }`
+ * (checked live 2026-12-12; the docs show only the generic envelope).
+ */
 function searchResults(data: unknown): IDataObject[] {
-	if (Array.isArray(data)) return data.map(asObject);
-	const object = asObject(data);
-	for (const key of ['results', 'hits', 'items']) {
-		if (Array.isArray(object[key])) return (object[key] as unknown[]).map(asObject);
-	}
-	return [object];
+	const hits = asObject(data).relevantMemories;
+	return Array.isArray(hits) ? hits.map(asObject) : [];
 }
 
 export const recording: ResourceModule = { operations, fields, execute };
