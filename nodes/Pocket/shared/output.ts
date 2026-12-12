@@ -5,7 +5,9 @@ export const OUTPUT_SIMPLIFIED = 'simplified';
 export const OUTPUT_RAW = 'raw';
 
 function obj(value: unknown): IDataObject | undefined {
-	return value && typeof value === 'object' && !Array.isArray(value) ? (value as IDataObject) : undefined;
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? (value as IDataObject)
+		: undefined;
 }
 
 /**
@@ -33,11 +35,23 @@ export function transcriptText(transcript: unknown): string | undefined {
 }
 
 /**
- * Pocket keys summarizations by summarization ID: `{ <id>: { v2: { summary, actionItems } } }`
- * (shape documented for webhook payloads). Returns the summary markdown and the action items
- * of every completed one.
+ * Pocket keys summarizations by summarization ID: `{ <id>: { v2: { summary, actionItems } } }`.
+ * The REST API lists action items in `actionItems.actions[]` (checked live 2026-12-12); the
+ * webhook docs show `actionItems.actionItems[]`. Both are read. Returns the summary markdown
+ * and the action items of every summary.
  */
-export function summaryParts(summarizations: unknown): { summary?: string; actionItems?: IDataObject[] } {
+/** Action items of one summary: `actions[]` (REST) or `actionItems[]` (webhook docs). */
+export function actionItemList(actionItems: unknown): IDataObject[] {
+	const container = obj(actionItems);
+	const list = container?.actions ?? container?.actionItems;
+	if (!Array.isArray(list)) return [];
+	return list.map((item) => obj(item)).filter((item): item is IDataObject => item !== undefined);
+}
+
+export function summaryParts(summarizations: unknown): {
+	summary?: string;
+	actionItems?: IDataObject[];
+} {
 	const all = obj(summarizations);
 	if (!all) return {};
 	const summaries: string[] = [];
@@ -47,12 +61,15 @@ export function summaryParts(summarizations: unknown): { summary?: string; actio
 		if (!v2) continue;
 		const markdown = obj(v2.summary)?.markdown;
 		if (typeof markdown === 'string' && markdown !== '') summaries.push(markdown);
-		const items = obj(v2.actionItems)?.actionItems;
-		if (Array.isArray(items)) {
-			for (const item of items) {
-				const i = obj(item);
-				if (i) actionItems.push({ title: i.title, dueDate: i.dueDate, status: i.status, id: i.id });
-			}
+		for (const item of actionItemList(v2.actionItems)) {
+			actionItems.push({
+				id: item.id,
+				title: item.title ?? item.label,
+				assignee: item.assignee,
+				dueDate: item.dueDate,
+				priority: item.priority,
+				status: item.status,
+			});
 		}
 	}
 	return {
