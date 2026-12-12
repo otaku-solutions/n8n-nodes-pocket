@@ -63,4 +63,8 @@ Read-only personal key on a client account; only GET routes and Search were call
 
 ## 6. Live test
 
-2026-12-12: the built node ran against the live API (container harness, read-only key in Infisical prod `/n8n-nodes-pocket` `POCKET_API_KEY`): Recording Get Many (limit and Return All), Get (simplified and raw), Get Audio URL, Search; Folder and Tag Get Many; User Get Many shows the 403 message. Not run yet: User routes (need an organization key), Create Upload URL (needs a read-write key), the trigger (needs a webhook added in the Pocket app), n8n editor and AI Agent test.
+2026-12-12, read-only personal key in Infisical prod `/n8n-nodes-pocket` (`POCKET_API_KEY`):
+
+- The built node, against the live API (container harness): Recording Get Many (Limit and Return All), Get (simplified and raw), Get Audio URL and Search, plus Folder and Tag Get Many, all pass. User Get Many shows the 403 message.
+- Laptop n8n (build b683ec1): the credential test passes, and the six read operations pass in the editor. The Pocket Trigger received Pocket's `test` event, sent with the app's Test button, once with Verify Signature off and once on (secret in `POCKET_WEBHOOK_SECRET`). The payload keys were `event`, `timestamp`, `user`, `recording`, `summarizations` and `transcript`. An AI Agent (Anthropic) called Recording › Search as a tool and answered from its result.
+- Not run: the User routes (need an organization key) and Create Upload URL (needs a read-write key). The account is a client's, so nothing was written.
