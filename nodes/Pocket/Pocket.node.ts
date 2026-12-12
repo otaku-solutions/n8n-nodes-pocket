@@ -12,10 +12,11 @@ import {
 import { folder } from './resources/folder';
 import { recording } from './resources/recording';
 import { tag } from './resources/tag';
+import { user } from './resources/user';
 import type { ResourceModule } from './shared/descriptions';
 import { getFolders, getTags, searchRecordings, searchUsers } from './shared/methods';
 
-const RESOURCES: Record<string, ResourceModule> = { recording, folder, tag };
+const RESOURCES: Record<string, ResourceModule> = { recording, folder, tag, user };
 
 export class Pocket implements INodeType {
 	description: INodeTypeDescription = {
@@ -43,15 +44,18 @@ export class Pocket implements INodeType {
 					{ name: 'Folder', value: 'folder' },
 					{ name: 'Recording', value: 'recording' },
 					{ name: 'Tag', value: 'tag' },
+					{ name: 'User', value: 'user' },
 				],
 				default: 'recording',
 			},
 			recording.operations,
 			folder.operations,
 			tag.operations,
+			user.operations,
 			...recording.fields,
 			...folder.fields,
 			...tag.fields,
+			...user.fields,
 		],
 	};
 

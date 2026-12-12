@@ -47,7 +47,8 @@
       "dist/credentials/PocketApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Pocket/Pocket.node.js"
+      "dist/nodes/Pocket/Pocket.node.js",
+      "dist/nodes/PocketTrigger/PocketTrigger.node.js"
     ]
   },
   "devDependencies": {
