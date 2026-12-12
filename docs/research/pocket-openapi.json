@@ -1,0 +1,1041 @@
+{
+ "source": "Assembled 2026-12-10 from the per-route OpenAPI documents embedded in https://docs.heypocketai.com/docs/api/* pages (Pocket's openapi.json itself is not downloadable).",
+ "operations": {
+  "POST /public/recordings/upload-url": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Generate a pre-signed S3 URL for uploading a new recording. User API keys require the recordings:write scope; organization API keys are not allowed for this endpoint.",
+   "tags": [
+    "Recordings"
+   ],
+   "summary": "Create upload URL",
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Bad Request",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "500": {
+     "description": "Internal Server Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   },
+   "requestBody": {
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/handler.UploadURLRequest"
+      }
+     }
+    },
+    "description": "Upload URL request",
+    "required": true
+   }
+  },
+  "GET /public/users/{user_id}/settings": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Returns user_settings, notifications, and (when requested via `include`) the encrypted user profile and learned preferences for an active org member.\\nRequires an organization API key with the `users:read` scope.",
+   "tags": [
+    "Users"
+   ],
+   "summary": "Get an organization member's settings bundle",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Target user ID",
+     "name": "user_id",
+     "in": "path",
+     "required": true
+    },
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Comma-separated optional sections: profile, preferences, tags",
+     "name": "include",
+     "in": "query"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "403": {
+     "description": "Forbidden",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "404": {
+     "description": "Not Found",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/recordings/{id}/audio-url": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Generate pre-signed S3 URL for audio download",
+   "tags": [
+    "Recordings"
+   ],
+   "summary": "Get audio download URL",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Recording ID",
+     "name": "id",
+     "in": "path",
+     "required": true
+    },
+    {
+     "schema": {
+      "type": "integer",
+      "default": 3600,
+      "maximum": 86400,
+      "minimum": 60
+     },
+     "description": "URL expiration in seconds",
+     "name": "expires_in",
+     "in": "query"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "404": {
+     "description": "Not Found",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/recordings/{id}": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Get a single recording with full details",
+   "tags": [
+    "Recordings"
+   ],
+   "summary": "Get recording details",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Recording ID",
+     "name": "id",
+     "in": "path",
+     "required": true
+    },
+    {
+     "schema": {
+      "type": "boolean",
+      "default": true
+     },
+     "description": "Include transcript",
+     "name": "include_transcript",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "boolean",
+      "default": true
+     },
+     "description": "Include summarizations",
+     "name": "include_summarizations",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Filter to a specific summarization ID",
+     "name": "summarization_id",
+     "in": "query"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/handler.RecordingAPIResponse"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "data": {
+            "allOf": [
+             {
+              "$ref": "#/components/schemas/handler.RecordingResponse"
+             },
+             {
+              "type": "object",
+              "properties": {
+               "transcript": {
+                "$ref": "#/components/schemas/handler.PublicTranscriptDoc"
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "404": {
+     "description": "Not Found",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/folders": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Get the authenticated user's folder hierarchy with recording counts",
+   "tags": [
+    "Folders"
+   ],
+   "summary": "List folders and spaces",
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.FolderListAPIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "403": {
+     "description": "Forbidden",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/users": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "List active members of the organization that the calling org API key belongs to.\\nRequires an organization API key with the `users:read` scope. User API keys are rejected.",
+   "tags": [
+    "Users"
+   ],
+   "summary": "List organization users",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Search by email or display name (case insensitive)",
+     "name": "q",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "integer",
+      "default": 1
+     },
+     "description": "Page number",
+     "name": "page",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "integer",
+      "default": 25,
+      "maximum": 100
+     },
+     "description": "Items per page",
+     "name": "limit",
+     "in": "query"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "403": {
+     "description": "Forbidden",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/recordings": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Get paginated list of recordings with optional filtering. Note: All dates are interpreted as UTC.",
+   "tags": [
+    "Recordings"
+   ],
+   "summary": "List recordings",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Filter from date (YYYY-MM-DD, interpreted as UTC midnight)",
+     "name": "start_date",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Filter until date (YYYY-MM-DD, interpreted as UTC 23:59:59)",
+     "name": "end_date",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Comma-separated tag IDs",
+     "name": "tag_ids",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "integer",
+      "default": 1
+     },
+     "description": "Page number",
+     "name": "page",
+     "in": "query"
+    },
+    {
+     "schema": {
+      "type": "integer",
+      "default": 20,
+      "maximum": 100
+     },
+     "description": "Items per page",
+     "name": "limit",
+     "in": "query"
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.RecordingListAPIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "429": {
+     "description": "Too Many Requests",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "GET /public/tags": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Get all tags with usage count",
+   "tags": [
+    "Tags"
+   ],
+   "summary": "List tags",
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "PATCH /public/users/{user_id}/settings": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "description": "Updates an allow-listed subset of `settings`, `notifications`, `profile`, and learned `preferences` for the target member. Profile updates are encrypted under the target user and create a new profile version with source `org_admin_api`.\\nRequires an organization API key with the `users:write` scope.",
+   "tags": [
+    "Users"
+   ],
+   "summary": "Patch an organization member's settings bundle",
+   "parameters": [
+    {
+     "schema": {
+      "type": "string"
+     },
+     "description": "Target user ID",
+     "name": "user_id",
+     "in": "path",
+     "required": true
+    }
+   ],
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Bad Request",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "403": {
+     "description": "Forbidden",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    },
+    "404": {
+     "description": "Not Found",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/handler.APIResponse"
+       }
+      }
+     }
+    }
+   }
+  },
+  "POST /public/search": {
+   "security": [
+    {
+     "ApiKeyAuth": []
+    }
+   ],
+   "tags": [
+    "Search"
+   ],
+   "summary": "Search recordings",
+   "description": "Search across recording transcripts, summaries, and action items.",
+   "requestBody": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "type": "object",
+       "required": [
+        "query"
+       ],
+       "properties": {
+        "query": {
+         "type": "string",
+         "description": "The search query to find relevant content in recordings"
+        },
+        "limit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 20,
+         "default": 8,
+         "description": "Maximum number of results to return (1-20)"
+        },
+        "filters": {
+         "type": "object",
+         "description": "Optional filters to narrow down search results",
+         "properties": {
+          "dateFrom": {
+           "type": "string",
+           "description": "Filter recordings from this date (ISO 8601 format)"
+          },
+          "dateTo": {
+           "type": "string",
+           "description": "Filter recordings up to this date (ISO 8601 format)"
+          },
+          "folderIds": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Filter by specific folder IDs"
+          },
+          "recordingIds": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "description": "Search only within specific recording IDs"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "responses": {
+    "200": {
+     "description": "OK",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    },
+    "400": {
+     "description": "Bad Request",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    },
+    "401": {
+     "description": "Unauthorized",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    },
+    "429": {
+     "description": "Too Many Requests",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    },
+    "500": {
+     "description": "Internal Server Error",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    },
+    "503": {
+     "description": "Service Unavailable",
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/APIResponse"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "schemas": {
+  "handler.Pagination": {
+   "type": "object",
+   "properties": {
+    "has_more": {
+     "type": "boolean"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "page": {
+     "type": "integer"
+    },
+    "total": {
+     "type": "integer"
+    },
+    "total_pages": {
+     "type": "integer"
+    }
+   }
+  },
+  "handler.APIResponse": {
+   "type": "object",
+   "properties": {
+    "data": {},
+    "error": {
+     "type": "string"
+    },
+    "error_code": {
+     "type": "string"
+    },
+    "pagination": {
+     "$ref": "#/components/schemas/handler.Pagination"
+    },
+    "success": {
+     "type": "boolean"
+    }
+   }
+  },
+  "handler.UploadURLRequest": {
+   "type": "object",
+   "properties": {
+    "content_type": {
+     "type": "string"
+    },
+    "duration": {
+     "type": "number"
+    },
+    "file_name": {
+     "type": "string"
+    },
+    "recording_at": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.RecordedByResponse": {
+   "type": "object",
+   "properties": {
+    "display_name": {
+     "type": "string"
+    },
+    "email": {
+     "type": "string"
+    },
+    "user_id": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.SpeakerResponse": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "speakerId": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.TagResponse": {
+   "type": "object",
+   "properties": {
+    "color": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.TranslationResponse": {
+   "type": "object",
+   "properties": {
+    "created_at": {
+     "type": "string"
+    },
+    "detected_language": {
+     "type": "string"
+    },
+    "error_message": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "processing_status": {
+     "type": "string"
+    },
+    "to_language": {
+     "type": "string"
+    },
+    "updated_at": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.RecordingResponse": {
+   "type": "object",
+   "properties": {
+    "created_at": {
+     "type": "string"
+    },
+    "duration": {
+     "type": "number"
+    },
+    "folder_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "language": {
+     "type": "string"
+    },
+    "recorded_by": {
+     "$ref": "#/components/schemas/handler.RecordedByResponse"
+    },
+    "recording_at": {
+     "type": "string"
+    },
+    "speakers": {
+     "description": "Speaker label (e.g. SPEAKER_00) to resolved speaker. Only labels with a name are listed. Present when the transcript is returned.",
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/components/schemas/handler.SpeakerResponse"
+     }
+    },
+    "state": {
+     "type": "string"
+    },
+    "summarizations": {},
+    "summarizations_errors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/handler.TagResponse"
+     }
+    },
+    "title": {
+     "type": "string"
+    },
+    "transcript": {
+     "description": "Transcript segments keep the raw `speaker` label and add `speakerName` when that label has a resolved name."
+    },
+    "transcript_error": {
+     "type": "string"
+    },
+    "translation": {
+     "$ref": "#/components/schemas/handler.TranslationResponse"
+    },
+    "translation_error": {
+     "type": "string"
+    },
+    "updated_at": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.RecordingAPIResponse": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "$ref": "#/components/schemas/handler.RecordingResponse"
+    },
+    "success": {
+     "type": "boolean"
+    }
+   }
+  },
+  "handler.PublicTranscriptSegmentDoc": {
+   "type": "object",
+   "properties": {
+    "end": {
+     "type": "number"
+    },
+    "originalText": {
+     "description": "Text in the original language.",
+     "type": "string"
+    },
+    "speaker": {
+     "description": "Raw speaker label, e.g. SPEAKER_00 or USER_SPEAKER_...",
+     "type": "string"
+    },
+    "speakerName": {
+     "description": "Resolved speaker name. Omitted when the label has no name.",
+     "type": "string"
+    },
+    "start": {
+     "type": "number"
+    },
+    "text": {
+     "description": "Segment text, translated when a translation exists.",
+     "type": "string"
+    }
+   }
+  },
+  "handler.PublicTranscriptDoc": {
+   "type": "object",
+   "properties": {
+    "segments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/handler.PublicTranscriptSegmentDoc"
+     }
+    }
+   }
+  },
+  "handler.FolderResponse": {
+   "type": "object",
+   "properties": {
+    "children": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/handler.FolderResponse"
+     }
+    },
+    "color": {
+     "type": "string"
+    },
+    "created_at": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parent_folder_id": {
+     "type": "string"
+    },
+    "recording_count": {
+     "type": "integer"
+    },
+    "space_id": {
+     "type": "string"
+    },
+    "total_recording_count": {
+     "type": "integer"
+    },
+    "updated_at": {
+     "type": "string"
+    }
+   }
+  },
+  "handler.FolderListAPIResponse": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/handler.FolderResponse"
+     }
+    },
+    "success": {
+     "type": "boolean"
+    }
+   }
+  },
+  "handler.RecordingListAPIResponse": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/handler.RecordingResponse"
+     }
+    },
+    "pagination": {
+     "$ref": "#/components/schemas/handler.Pagination"
+    },
+    "success": {
+     "type": "boolean"
+    }
+   }
+  },
+  "APIResponse": "$undefined"
+ }
+}
