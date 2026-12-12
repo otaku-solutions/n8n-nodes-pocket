@@ -19,7 +19,18 @@ const recording = {
 		sum_1: {
 			v2: {
 				summary: { markdown: '## Key Decisions' },
-				actionItems: { actionItems: [{ id: 'a1', title: 'Ship v2', dueDate: '2026-02-20', status: 'TODO' }] },
+				actionItems: {
+					actions: [
+						{
+							id: 'a1',
+							label: 'Ship v2',
+							assignee: 'Nathan',
+							dueDate: '2026-02-20',
+							priority: 'P1',
+							status: 'TODO',
+						},
+					],
+				},
 			},
 		},
 	},
@@ -35,7 +46,11 @@ const recording = {
 describe('Recording: Get Many', () => {
 	it('pages until has_more is false and sends the filters as Pocket names them', async () => {
 		const http = httpMock(
-			reply(200, { success: true, data: [{ id: 'r1' }, { id: 'r2' }], pagination: { has_more: true } }),
+			reply(200, {
+				success: true,
+				data: [{ id: 'r1' }, { id: 'r2' }],
+				pagination: { has_more: true },
+			}),
 			reply(200, { success: true, data: [{ id: 'r3' }], pagination: { has_more: false } }),
 		);
 		const [items] = await run(
@@ -44,7 +59,11 @@ describe('Recording: Get Many', () => {
 					resource: 'recording',
 					operation: 'getAll',
 					returnAll: true,
-					filters: { startDate: '2026-02-01T00:00:00.000Z', endDate: '2026-02-28', tagIds: ['t1', 't2'] },
+					filters: {
+						startDate: '2026-02-01T00:00:00.000Z',
+						endDate: '2026-02-28',
+						tagIds: ['t1', 't2'],
+					},
 					options: { output: 'raw' },
 				},
 			],
@@ -53,7 +72,13 @@ describe('Recording: Get Many', () => {
 		expect(sent(http)).toMatchObject({
 			method: 'GET',
 			url: `${BASE}/public/recordings`,
-			qs: { start_date: '2026-02-01', end_date: '2026-02-28', tag_ids: 't1,t2', page: 1, limit: 100 },
+			qs: {
+				start_date: '2026-02-01',
+				end_date: '2026-02-28',
+				tag_ids: 't1,t2',
+				page: 1,
+				limit: 100,
+			},
 		});
 		expect(sent(http, 1).qs).toMatchObject({ page: 2 });
 		expect(items.map((i) => i.json.id)).toEqual(['r1', 'r2', 'r3']);
@@ -62,10 +87,22 @@ describe('Recording: Get Many', () => {
 
 	it('stops at the limit and asks only for what it needs', async () => {
 		const http = httpMock(
-			reply(200, { success: true, data: [{ id: 'r1' }, { id: 'r2' }], pagination: { has_more: true } }),
+			reply(200, {
+				success: true,
+				data: [{ id: 'r1' }, { id: 'r2' }],
+				pagination: { has_more: true },
+			}),
 		);
 		const [items] = await run(
-			[{ resource: 'recording', operation: 'getAll', returnAll: false, limit: 2, options: { output: 'raw' } }],
+			[
+				{
+					resource: 'recording',
+					operation: 'getAll',
+					returnAll: false,
+					limit: 2,
+					options: { output: 'raw' },
+				},
+			],
 			http,
 		);
 		expect(sent(http).qs).toMatchObject({ page: 1, limit: 2 });
@@ -74,9 +111,19 @@ describe('Recording: Get Many', () => {
 	});
 
 	it('simplifies by default', async () => {
-		const http = httpMock(reply(200, { success: true, data: [recording], pagination: { has_more: false } }));
-		const [[item]] = await run([{ resource: 'recording', operation: 'getAll', returnAll: true }], http);
-		expect(item.json).toMatchObject({ id: 'rec_1', title: 'Team Standup', tags: ['1:1s'], recorded_by: 'Nathan' });
+		const http = httpMock(
+			reply(200, { success: true, data: [recording], pagination: { has_more: false } }),
+		);
+		const [[item]] = await run(
+			[{ resource: 'recording', operation: 'getAll', returnAll: true }],
+			http,
+		);
+		expect(item.json).toMatchObject({
+			id: 'rec_1',
+			title: 'Team Standup',
+			tags: ['1:1s'],
+			recorded_by: 'Nathan',
+		});
 		expect(Object.keys(item.json).length).toBeLessThanOrEqual(13);
 	});
 });
@@ -90,7 +137,11 @@ describe('Recording: Get', () => {
 					resource: 'recording',
 					operation: 'get',
 					recordingId: rl('rec_1'),
-					options: { includeTranscript: true, includeSummarizations: false, summarizationId: 'sum_1' },
+					options: {
+						includeTranscript: true,
+						includeSummarizations: false,
+						summarizationId: 'sum_1',
+					},
 				},
 			],
 			http,
@@ -102,13 +153,29 @@ describe('Recording: Get', () => {
 		});
 		expect(item.json.transcript).toBe("[00:00] Nathan: Let's start.\n[01:05] SPEAKER_01: Sure.");
 		expect(item.json.summary).toBe('## Key Decisions');
-		expect(item.json.action_items).toEqual([{ id: 'a1', title: 'Ship v2', dueDate: '2026-02-20', status: 'TODO' }]);
+		expect(item.json.action_items).toEqual([
+			{
+				id: 'a1',
+				title: 'Ship v2',
+				assignee: 'Nathan',
+				dueDate: '2026-02-20',
+				priority: 'P1',
+				status: 'TODO',
+			},
+		]);
 	});
 
 	it('returns the raw record when asked', async () => {
 		const http = httpMock(reply(200, { success: true, data: recording }));
 		const [[item]] = await run(
-			[{ resource: 'recording', operation: 'get', recordingId: rl('rec_1'), options: { output: 'raw' } }],
+			[
+				{
+					resource: 'recording',
+					operation: 'get',
+					recordingId: rl('rec_1'),
+					options: { output: 'raw' },
+				},
+			],
 			http,
 		);
 		expect(item.json).toEqual(recording);
@@ -128,11 +195,17 @@ describe('Recording: Get', () => {
 
 	it('turns a 404 into a NodeApiError with the item', async () => {
 		const http = httpMock(
-			reply(404, { success: false, data: null, error: 'recording not found', error_code: 'NOT_FOUND' }),
+			reply(404, {
+				success: false,
+				data: null,
+				error: 'recording not found',
+				error_code: 'NOT_FOUND',
+			}),
 		);
-		const error = await run([{ resource: 'recording', operation: 'get', recordingId: rl('x') }], http).catch(
-			(e: unknown) => e,
-		);
+		const error = await run(
+			[{ resource: 'recording', operation: 'get', recordingId: rl('x') }],
+			http,
+		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(NodeApiError);
 		expect((error as NodeApiError).message).toBe('recording not found [item 0]');
 		expect((error as NodeApiError).httpCode).toBe('404');
@@ -141,19 +214,34 @@ describe('Recording: Get', () => {
 
 describe('Recording: Get Audio URL', () => {
 	it('sends expires_in and returns the data with the recording ID', async () => {
-		const http = httpMock(reply(200, { success: true, data: { url: 'https://s3.example.com/a.mp3' } }));
+		const http = httpMock(
+			reply(200, { success: true, data: { url: 'https://s3.example.com/a.mp3' } }),
+		);
 		const [[item]] = await run(
-			[{ resource: 'recording', operation: 'getAudioUrl', recordingId: rl('rec_1'), options: { expiresIn: 600 } }],
+			[
+				{
+					resource: 'recording',
+					operation: 'getAudioUrl',
+					recordingId: rl('rec_1'),
+					options: { expiresIn: 600 },
+				},
+			],
 			http,
 		);
-		expect(sent(http)).toMatchObject({ method: 'GET', url: `${BASE}/public/recordings/rec_1/audio-url`, qs: { expires_in: 600 } });
+		expect(sent(http)).toMatchObject({
+			method: 'GET',
+			url: `${BASE}/public/recordings/rec_1/audio-url`,
+			qs: { expires_in: 600 },
+		});
 		expect(item.json).toEqual({ recording_id: 'rec_1', url: 'https://s3.example.com/a.mp3' });
 	});
 });
 
 describe('Recording: Create Upload URL', () => {
 	it('sends only the fields given, with Pocket names', async () => {
-		const http = httpMock(reply(200, { success: true, data: { upload_url: 'https://s3.example.com/put' } }));
+		const http = httpMock(
+			reply(200, { success: true, data: { upload_url: 'https://s3.example.com/put' } }),
+		);
 		await run(
 			[
 				{
@@ -170,7 +258,10 @@ describe('Recording: Create Upload URL', () => {
 			],
 			http,
 		);
-		expect(sent(http)).toMatchObject({ method: 'POST', url: `${BASE}/public/recordings/upload-url` });
+		expect(sent(http)).toMatchObject({
+			method: 'POST',
+			url: `${BASE}/public/recordings/upload-url`,
+		});
 		expect(sent(http).body).toEqual({
 			title: 'Standup',
 			file_name: 'standup.mp3',
@@ -181,17 +272,32 @@ describe('Recording: Create Upload URL', () => {
 	});
 
 	it('explains that an organization key is refused', async () => {
-		const http = httpMock(reply(403, { success: false, error: 'organization API keys are not allowed' }));
-		const error = await run([{ resource: 'recording', operation: 'createUploadUrl', additionalFields: {} }], http).catch(
-			(e: unknown) => e,
+		const http = httpMock(
+			reply(403, { success: false, error: 'organization API keys are not allowed' }),
 		);
+		const error = await run(
+			[{ resource: 'recording', operation: 'createUploadUrl', additionalFields: {} }],
+			http,
+		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(NodeApiError);
 	});
 });
 
 describe('Recording: Search', () => {
 	it('sends the query, limit and filters', async () => {
-		const http = httpMock(reply(200, { success: true, data: [{ recording_id: 'r1' }, { recording_id: 'r2' }] }));
+		const http = httpMock(
+			reply(200, {
+				success: true,
+				data: {
+					relevantMemories: [
+						{ recordingId: 'r1', content: 'a' },
+						{ recordingId: 'r2', content: 'b' },
+					],
+					total: 2,
+					timing: 40,
+				},
+			}),
+		);
 		const [items] = await run(
 			[
 				{
@@ -212,16 +318,20 @@ describe('Recording: Search', () => {
 		expect(sent(http).body).toEqual({
 			query: 'launch date',
 			limit: 5,
-			filters: { dateFrom: '2026-02-01T00:00:00.000Z', folderIds: ['f1'], recordingIds: ['r1', 'r2'] },
+			filters: {
+				dateFrom: '2026-02-01T00:00:00.000Z',
+				folderIds: ['f1'],
+				recordingIds: ['r1', 'r2'],
+			},
 		});
 		expect(items).toHaveLength(2);
 	});
 
 	it('refuses an empty query before calling Pocket', async () => {
 		const http = httpMock();
-		await expect(run([{ resource: 'recording', operation: 'search', query: '  ' }], http)).rejects.toBeInstanceOf(
-			NodeOperationError,
-		);
+		await expect(
+			run([{ resource: 'recording', operation: 'search', query: '  ' }], http),
+		).rejects.toBeInstanceOf(NodeOperationError);
 		expect(http).not.toHaveBeenCalled();
 	});
 });
