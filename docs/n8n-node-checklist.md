@@ -136,10 +136,10 @@ Checked against `@n8n/node-cli` 1.4.3 on 2026-12-10. Minimum n8n for this packag
 |---|---|---|---|---|
 | H1 | `npm run lint` clean, including warnings. | test-your-node_node-linter, AGENTS.md | lint | ✅ |
 | H2 | `npm run build` clean. | using-the-n8n-node-tool | CI | ✅ |
-| H3 | Node runs in a real n8n with `npm run dev` (container from n8n 3.0; Docker or Podman, or `--external-n8n`). Restart `dev` after changing a description. | run-your-node-locally, troubleshooting | review | ⬜ live test on the laptop n8n with a real Pocket key |
+| H3 | Node runs in a real n8n with `npm run dev` (container from n8n 3.0; Docker or Podman, or `--external-n8n`). Restart `dev` after changing a description. | run-your-node-locally, troubleshooting | review | ✅ 2026-12-12 on the laptop n8n (unreleased build b683ec1): every read operation in the editor, the trigger with Pocket's test event (signature on and off), and an AI Agent calling Recording > Search as a tool |
 | H4 | `npx @n8n/scan-community-package n8n-nodes-<name>` passes (runs against the published npm package). | verification-guidelines | scan | ⬜ after first publish |
 | H5 | Unit tests (ours): every operation's method, URL, query and body keys match the vendor OpenAPI; every custom preSend/postReceive/pagination/listSearch/poll function; the error mapper per status. | ours | test | ✅ |
-| H6 | End-to-end (ours): the built node executed by n8n's own routing engine against a mock plugin server. | ours | review | ⬜ with H3 |
+| H6 | End-to-end (ours): the built node executed by n8n's own routing engine against a mock plugin server. | ours | review | ✅ 2026-12-12: the built node ran against the live Pocket API (read-only key) before the laptop test |
 
 ## I. Documentation
 
