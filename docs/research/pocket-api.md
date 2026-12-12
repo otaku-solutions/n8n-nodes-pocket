@@ -50,15 +50,17 @@ Not covered, with reasons, in `pocket-routes.json`:
 - Signature: `X-HeyPocket-Signature` = hex HMAC-SHA256 of `{X-HeyPocket-Timestamp}.{raw body}`, timestamp in ms. The trigger also refuses timestamps more than 5 minutes from now (our replay guard; Pocket sets none).
 - Payload: `event`, `timestamp`, `user`, `organization` (org only), `recording` {id, title, description, duration, language, recordingAt, createdAt}, `summarizations` keyed by ID with `v2.summary.markdown` and `v2.actionItems.actionItems[]`, `transcript[]`, `speakers`.
 
-## 5. Shapes to confirm live
+## 5. Shapes checked live (2026-12-12)
 
-Pocket documents these responses only as the generic envelope. Confirm with the test key and record here:
+Read-only personal key on a client account; only GET routes and Search were called.
 
-1. `summarizations` in Recording › Get (the simplifier reads the webhook shape: `{ <id>: { v2: { summary, actionItems } } }`).
-2. Search `data` (the node returns one item per array entry).
-3. Tags `data` fields (usage count name).
-4. Audio URL and Upload URL `data` field names, and how the upload PUT works.
+1. Recording › Get `summarizations`: `{ <id>: { id, summarizationId, processingStatus, v2: { summary: { markdown, version }, actionItems: { actions: [...], message, version } }, settings, ...Status, createdAt } }`. Action items are in `actions[]` (fields `id`, `label`, `assignee`, `dueDate`, `priority`, `status`, `type`, `context`, `isCompleted`), not the webhook docs' `actionItems[]` with `title`. The node reads both.
+2. Recording › Get `transcript`: `{ metadata, segments: [{ start, end, speaker, text, originalText }], text }`.
+3. Search `data`: `{ relevantMemories: [{ content, metadata, recordingDate, recordingId, recordingTitle, relevanceScore, speakers, transcriptionId }], total, timing }`. `filters.dateFrom`, `dateTo` and `recordingIds` work.
+4. Audio URL `data`: `{ signed_url, expires_in, expires_at }`; `expires_in` is honoured.
+5. Recordings list: `start_date`/`end_date` (YYYY-MM-DD) and `tag_ids` filter as documented. Folders: `{ id, name, kind, parent_folder_id, space_id, color, recording_count, total_recording_count, created_at, updated_at, children }`.
+6. A personal key gets 403 `{ success: false, error: "insufficient scope for this operation" }` (no `error_code`) on `/users`, `/users/{id}/settings`, and, when read-only, on the upload URL route.
 
 ## 6. Live test
 
-Not run yet: needs a Pocket API key (Infisical prod `/n8n-nodes-pocket`, `POCKET_API_KEY`).
+2026-12-12: the built node ran against the live API (container harness, read-only key in Infisical prod `/n8n-nodes-pocket` `POCKET_API_KEY`): Recording Get Many (limit and Return All), Get (simplified and raw), Get Audio URL, Search; Folder and Tag Get Many; User Get Many shows the 403 message. Not run yet: User routes (need an organization key), Create Upload URL (needs a read-write key), the trigger (needs a webhook added in the Pocket app), n8n editor and AI Agent test.
