@@ -1,6 +1,11 @@
 import type { IDataObject, IExecuteFunctions, INodeProperties } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { maxResults, requireId, returnAllAndLimit, type ResourceModule } from '../shared/descriptions';
+import {
+	maxResults,
+	requireId,
+	returnAllAndLimit,
+	type ResourceModule,
+} from '../shared/descriptions';
 import { pathSegment, pocketApiRequest, pocketApiRequestPages } from '../shared/transport';
 
 const RESOURCE = 'user';
@@ -23,7 +28,8 @@ const operations: INodeProperties = {
 			name: 'Get Settings',
 			value: 'getSettings',
 			action: 'Get a user settings bundle',
-			description: "Retrieve a member's Pocket settings, notifications and, if asked, profile, preferences and tags",
+			description:
+				"Retrieve a member's Pocket settings, notifications and, if asked, profile, preferences and tags",
 		},
 		{
 			name: 'Update Settings',
@@ -105,8 +111,16 @@ const fields: INodeProperties[] = [
 				type: 'multiOptions',
 				default: [],
 				options: [
-					{ name: 'Preferences', value: 'preferences', description: 'Learned summary preferences (all pages)' },
-					{ name: 'Profile', value: 'profile', description: 'The Markdown profile Pocket keeps about the member' },
+					{
+						name: 'Preferences',
+						value: 'preferences',
+						description: 'Learned summary preferences (all pages)',
+					},
+					{
+						name: 'Profile',
+						value: 'profile',
+						description: 'The Markdown profile Pocket keeps about the member',
+					},
 					{ name: 'Tags', value: 'tags', description: "The member's tags" },
 				],
 				description: 'Extra sections to return. Pocket leaves them out unless asked.',
@@ -167,7 +181,8 @@ const fields: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. gemini35Flash',
-				description: 'AI model for summaries. Pocket falls back to its default for a name it does not know.',
+				description:
+					'AI model for summaries. Pocket falls back to its default for a name it does not know.',
 			},
 			{
 				displayName: 'Summary Template',
@@ -208,6 +223,14 @@ const fields: INodeProperties[] = [
 						placeholder: 'e.g. manual',
 					},
 					{
+						displayName: 'Metadata (JSON)',
+						name: 'metadata',
+						type: 'json',
+						default: '{}',
+						description:
+							'Optional extra fields to store on the preference. Pocket adds its own audit fields to it.',
+					},
+					{
 						displayName: 'Preference',
 						name: 'preference_content',
 						type: 'string',
@@ -221,17 +244,41 @@ const fields: INodeProperties[] = [
 				name: 'update',
 				values: [
 					{
-						displayName: 'Preference ID',
-						name: 'id',
+						displayName: 'Command',
+						name: 'command',
 						type: 'string',
 						default: '',
-						placeholder: 'e.g. pref_005',
+						description: 'New command text. Leave empty to keep the current one.',
+					},
+					{
+						displayName: 'Command Type',
+						name: 'command_type',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. manual',
+						description: 'New command type. Leave empty to keep the current one.',
+					},
+					{
+						displayName: 'Metadata (JSON)',
+						name: 'metadata',
+						type: 'json',
+						default: '{}',
+						description:
+							'Optional extra fields to store on the preference. Pocket adds its own audit fields to it.',
 					},
 					{
 						displayName: 'Preference',
 						name: 'preference_content',
 						type: 'string',
 						default: '',
+						description: 'New preference text. Leave empty to keep the current one.',
+					},
+					{
+						displayName: 'Preference ID',
+						name: 'id',
+						type: 'string',
+						default: '',
+						placeholder: 'e.g. pref_005',
 					},
 				],
 			},
@@ -252,11 +299,40 @@ const fields: INodeProperties[] = [
 	},
 ];
 
-const SETTINGS_KEYS = ['selected_theme', 'selected_model', 'conversation_language', 'auto_transcription'];
+const SETTINGS_KEYS = [
+	'selected_theme',
+	'selected_model',
+	'conversation_language',
+	'auto_transcription',
+];
 const NOTIFICATION_KEYS = ['highlight_time', 'reminder_notifications_enabled'];
 
+/** A preference's Metadata (JSON) field as an object, or undefined when it is empty. */
+function metadataObject(value: unknown, fail: (message: string) => never): IDataObject | undefined {
+	let parsed: unknown = value;
+	if (typeof value === 'string') {
+		if (value.trim() === '') return undefined;
+		try {
+			parsed = JSON.parse(value);
+		} catch {
+			return fail('Preference Metadata must be a JSON object');
+		}
+	}
+	if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+		if (parsed === undefined) return undefined;
+		return fail('Preference Metadata must be a JSON object');
+	}
+	return Object.keys(parsed).length ? (parsed as IDataObject) : undefined;
+}
+
 /** Builds the PATCH body: only the sections that have something in them. */
-export function settingsPatch(updateFields: IDataObject, preferences: IDataObject): IDataObject {
+export function settingsPatch(
+	updateFields: IDataObject,
+	preferences: IDataObject,
+	fail: (message: string) => never = (message) => {
+		throw new TypeError(message);
+	},
+): IDataObject {
 	const body: IDataObject = {};
 	const pick = (keys: string[]) => {
 		const section: IDataObject = {};
@@ -275,14 +351,23 @@ export function settingsPatch(updateFields: IDataObject, preferences: IDataObjec
 	}
 	const changes: IDataObject[] = [];
 	for (const entry of (preferences.create as IDataObject[] | undefined) ?? []) {
-		changes.push({
+		const change: IDataObject = {
 			command: entry.command,
 			command_type: entry.command_type,
 			preference_content: entry.preference_content,
-		});
+		};
+		const metadata = metadataObject(entry.metadata, fail);
+		if (metadata) change.metadata = metadata;
+		changes.push(change);
 	}
 	for (const entry of (preferences.update as IDataObject[] | undefined) ?? []) {
-		changes.push({ id: entry.id, preference_content: entry.preference_content });
+		const change: IDataObject = { id: entry.id };
+		for (const key of ['command', 'command_type', 'preference_content']) {
+			if (typeof entry[key] === 'string' && entry[key] !== '') change[key] = entry[key];
+		}
+		const metadata = metadataObject(entry.metadata, fail);
+		if (metadata) change.metadata = metadata;
+		changes.push(change);
 	}
 	for (const entry of (preferences.delete as IDataObject[] | undefined) ?? []) {
 		changes.push({ id: entry.id, delete: true });
@@ -302,7 +387,14 @@ async function execute(
 		const filters = this.getNodeParameter('filters', itemIndex, {}) as IDataObject;
 		const qs: IDataObject = {};
 		if (filters.q) qs.q = filters.q;
-		return await pocketApiRequestPages.call(this, '/public/users', qs, 100, maxResults(this, itemIndex), context);
+		return await pocketApiRequestPages.call(
+			this,
+			'/public/users',
+			qs,
+			100,
+			maxResults(this, itemIndex),
+			context,
+		);
 	}
 
 	if (operation === 'getSettings') {
@@ -345,7 +437,9 @@ async function execute(
 		const id = requireId(this, 'userId', 'User', itemIndex);
 		const updateFields = this.getNodeParameter('updateFields', itemIndex, {}) as IDataObject;
 		const preferences = this.getNodeParameter('preferences', itemIndex, {}) as IDataObject;
-		const body = settingsPatch(updateFields, preferences);
+		const body = settingsPatch(updateFields, preferences, (message) => {
+			throw new NodeOperationError(this.getNode(), message, { itemIndex });
+		});
 		if (Object.keys(body).length === 0) {
 			throw new NodeOperationError(this.getNode(), `Nothing to update [item ${itemIndex}]`, {
 				description: "Add at least one field under 'Update Fields' or 'Preference Changes'.",
@@ -365,7 +459,9 @@ async function execute(
 		return result;
 	}
 
-	throw new NodeOperationError(this.getNode(), `The operation '${operation}' isn't supported`, { itemIndex });
+	throw new NodeOperationError(this.getNode(), `The operation '${operation}' isn't supported`, {
+		itemIndex,
+	});
 }
 
 export const user: ResourceModule = { operations, fields, execute };
