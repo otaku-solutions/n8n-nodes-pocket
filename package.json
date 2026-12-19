@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-pocket",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for Pocket, the AI voice recorder: recordings, transcripts, summaries, search, folders, tags, members and webhooks",
   "license": "MIT",
   "homepage": "https://github.com/otaku-solutions/n8n-nodes-pocket",
