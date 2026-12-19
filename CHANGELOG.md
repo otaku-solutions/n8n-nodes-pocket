@@ -2,6 +2,12 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **User › Update Settings**: preference changes now take the documented optional `metadata` object (create and update), and an update can change a preference's command and command type as well as its text. Empty update fields are left out instead of being sent blank.
+
 ## 0.1.0 - 2026-12-12
 
 ### Added
